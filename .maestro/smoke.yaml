@@ -1,0 +1,31 @@
+appId: com.faiqahmed02.PromisePing
+---
+- launchApp
+- tapOn:
+    text: 'Skip for now'
+    optional: true
+- tapOn:
+    id: 'add-promise'
+- tapOn: 'What was promised?'
+- inputText: 'Send the smoke test brief'
+- tapOn: 'Who promised it?'
+- inputText: 'Smoke Test'
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      text: 'No reminder'
+- tapOn: 'No reminder'
+- scrollUntilVisible:
+    element:
+      text: 'Save Promise'
+- tapOn: 'Save Promise'
+- assertVisible: 'Send the smoke test brief'
+- scrollUntilVisible:
+    element:
+      text: 'Mark completed'
+- tapOn: 'Mark completed'
+- assertVisible: 'Restore to active'
+- stopApp
+- launchApp
+- tapOn: 'History'
+- assertVisible: 'Send the smoke test brief'

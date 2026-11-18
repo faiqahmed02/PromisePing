@@ -19,13 +19,8 @@
         "monochromeImage": "./assets/brand/foreground.png"
       },
       "predictiveBackGestureEnabled": false,
-      "blockedPermissions": [
-        "android.permission.WRITE_CONTACTS"
-      ],
-      "permissions": [
-        "android.permission.READ_CONTACTS",
-        "android.permission.WRITE_CONTACTS"
-      ],
+      "blockedPermissions": ["android.permission.WRITE_CONTACTS"],
+      "permissions": ["android.permission.READ_CONTACTS", "android.permission.WRITE_CONTACTS"],
       "package": "com.faiqahmed02.PromisePing"
     },
     "web": {

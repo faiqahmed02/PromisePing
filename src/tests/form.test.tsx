@@ -19,7 +19,7 @@ jest.mock('@/store/useAppStore', () => ({
         promises: [],
         settings: jest.requireActual('@/features/promises/model').defaultSettings,
       }),
-    { getState: () => ({ save: mockSave }) },
+    { getState: () => ({ save: mockSave, scope: null }) },
   ),
 }));
 jest.mock('@/theme', () => ({
@@ -59,6 +59,7 @@ test('validates empty fields and saves the core two-field journey', async () => 
     expect.objectContaining({ title: 'Send the brief', personName: 'Alex', reminder: 'none' }),
     undefined,
     expect.any(Object),
+    null,
   );
   expect(defaultSettings.language).toBe('en');
 });

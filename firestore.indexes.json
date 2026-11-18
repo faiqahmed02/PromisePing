@@ -1,0 +1,7 @@
+{
+  "indexes": [],
+  "fieldOverrides": [
+    { "collectionGroup": "promises", "fieldPath": "record", "indexes": [] },
+    { "collectionGroup": "promises", "fieldPath": "events", "indexes": [] }
+  ]
+}

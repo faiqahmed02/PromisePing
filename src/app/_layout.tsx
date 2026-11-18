@@ -1,3 +1,4 @@
+import { useCloudSync } from '@/features/sync/useCloudSync';
 import { useEffect } from 'react';
 import { ActivityIndicator, AppState, View } from 'react-native';
 import { Stack } from 'expo-router';
@@ -17,7 +18,9 @@ export default function RootLayout() {
     error = useAppStore((s) => s.error),
     onboarding = useAppStore((s) => s.settings.onboarding);
   const { colors, isDark } = useTheme();
-  useNotificationRouting(ready && onboarding);
+  const restoringWorkspace = useAppStore((s) => s.restoringWorkspace);
+  useNotificationRouting(ready && onboarding && !restoringWorkspace);
+  useCloudSync(ready && onboarding);
   useEffect(() => {
     void useAppStore.getState().initialize();
     const sub = AppState.addEventListener('change', (state) => {
@@ -33,7 +36,7 @@ export default function RootLayout() {
     <GestureHandlerRootView style={{ flex: 1 }}>
       <SafeAreaProvider>
         <StatusBar style={isDark ? 'light' : 'dark'} />
-        {!ready ? (
+        {!ready || restoringWorkspace ? (
           <View
             style={{
               flex: 1,
@@ -66,6 +69,7 @@ export default function RootLayout() {
             <Stack.Screen name="promises/new" options={{ presentation: 'modal' }} />
             <Stack.Screen name="promises/[id]" />
             <Stack.Screen name="promises/follow-up" />
+            <Stack.Screen name="account" />
           </Stack>
         )}
       </SafeAreaProvider>

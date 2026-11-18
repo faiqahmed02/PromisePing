@@ -31,6 +31,7 @@ Use both physical platforms and record device model, OS version, build ID, date,
 
 ## Store preparation — pending
 
+- [ ] Configure Firebase Authentication and Firestore with the included rules and indexes. Verify cold-start sign-in, offline restart and queued edits, guest/account separation, two-device sync, and deletion on physical devices. See [Firebase setup](FIREBASE.md).
 - [ ] Verify the retained Expo project ownership and application identifiers before registering store records.
 - [ ] Run Expo Doctor, TypeScript, ESLint, Jest, formatting, and production Metro exports on the release commit.
 - [ ] Review remaining npm audit advisories and upstream Expo/Jest fixes. The implementation audit found 21 moderate and 1 low flagged package entries in the production dependency tree, with no high/critical entries. Do not use an SDK-breaking forced downgrade as a blanket fix.
@@ -42,4 +43,4 @@ Use both physical platforms and record device model, OS version, build ID, date,
 
 ## Constraints
 
-The app is local-only, not a sync or delivery service. App-level database encryption, forensic erasure guarantees, recurring reminders, cloud recovery, translated locales, and remote notifications are not implemented. OS/device backups may include local data. A public privacy/support endpoint and signed binaries cannot be completed without publisher/account details and release credentials.
+Guest mode is local-only; account workspaces can sync to Firestore. App-level database encryption, forensic erasure guarantees, recurring reminders, translated locales, and remote notifications are not implemented. OS/device backups may include local data. A public privacy/support endpoint and signed binaries cannot be completed without publisher/account details and release credentials.

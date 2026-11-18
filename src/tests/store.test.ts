@@ -125,3 +125,43 @@ test('editing a completed promise never prompts for a reminder or reports schedu
   expect(useAppStore.getState().promises[0].notificationId).toBeNull();
   expect(useAppStore.getState().warning).toBeNull();
 });
+
+test('keeps guest and account workspaces separate and rejects saves from a stale form', async () => {
+  const state = useAppStore.getState;
+  const guestId = await state().save({ ...input, title: 'Guest promise', reminder: 'none' });
+  let account: Snapshot = { promises: [], events: [], settings: defaultSettings };
+  jest.mocked(createRepository).mockResolvedValueOnce({
+    ...repository,
+    load: async () => account,
+    save: async (p, e) => {
+      account = {
+        ...account,
+        promises: [...account.promises.filter((item) => item.id !== p.id), p],
+        events: e ? [...account.events, e] : account.events,
+      };
+    },
+    importData: async (promises, events) => {
+      account = {
+        ...account,
+        promises: [...account.promises, ...promises],
+        events: [...account.events, ...events],
+      };
+    },
+  });
+  await state().setSyncAccount('account-one');
+  await state().selectWorkspace('other-account');
+  expect(state().scope).toBeNull();
+  await state().selectWorkspace('account-one');
+  expect(state().promises).toHaveLength(0);
+  await expect(state().save(input, undefined, undefined, null)).rejects.toThrow(
+    'workspace changed',
+  );
+  await state().copyGuestPromises();
+  await state().copyGuestPromises();
+  expect(state().promises.map((p) => p.id)).toEqual([guestId]);
+  await state().save({ ...input, title: 'Account promise', reminder: 'none' });
+  expect(state().promises).toHaveLength(2);
+  await state().setSyncAccount(undefined);
+  expect(state().scope).toBeNull();
+  expect(state().promises.map((p) => p.title)).toEqual(['Guest promise']);
+});

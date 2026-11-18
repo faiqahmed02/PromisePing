@@ -83,6 +83,8 @@ export const settingsSchema = z
     theme: z.enum(['light', 'dark', 'system']),
     language: z.literal('en'),
     timeFormat: z.enum(['device', 'twelve', 'twentyFour']),
+    syncAccountId: z.string().min(1).max(128).optional(),
+    cachedAccountIds: z.array(z.string().min(1).max(128)).optional(),
   })
   .strict();
 export type Settings = z.infer<typeof settingsSchema>;

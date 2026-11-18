@@ -1,3 +1,4 @@
+import { prepareChange } from '@/features/sync/model';
 import { DatabaseSync } from 'node:sqlite';
 import { openDatabaseAsync } from 'expo-sqlite';
 import { createRepository } from '@/database/repository';
@@ -80,7 +81,28 @@ test('rolls back a failed import and permanently clears all tables', async () =>
 });
 test('refuses a future migration version without overwriting data', async () => {
   const db = adapter();
-  db.raw.exec('PRAGMA user_version = 2');
+  db.raw.exec('PRAGMA user_version = 3');
   await expect(migrate(db as any)).rejects.toThrow('newer');
+  db.raw.close();
+});
+
+test('persists an outbox entry in the same SQLite transaction and acknowledges it without losing history', async () => {
+  const db = adapter();
+  jest.mocked(openDatabaseAsync).mockResolvedValue(db as any);
+  const repo = await createRepository('account-one');
+  const p = record();
+  const e = { id: newId(), promiseId: p.id, type: 'created' as const, at: p.createdAt };
+  const queued = prepareChange(p.id, p, [e]);
+  await repo.save(p, e, queued);
+  const reopened = await createRepository('account-one');
+  expect(jest.mocked(openDatabaseAsync)).toHaveBeenCalledWith('promiseping-account-account-one.db');
+  expect(await reopened.sync?.entries()).toEqual([{ change: queued, queued: true }]);
+  await reopened.sync?.apply([], [p.id]);
+  expect(await reopened.sync?.entries()).toEqual([{ change: queued, queued: false }]);
+  expect((await reopened.load()).events).toHaveLength(1);
+  const tombstone = prepareChange(p.id, null, [], queued);
+  await reopened.remove(p.id, tombstone);
+  expect(await reopened.sync?.entries()).toEqual([{ change: tombstone, queued: true }]);
+  expect((await reopened.load()).promises).toHaveLength(0);
   db.raw.close();
 });

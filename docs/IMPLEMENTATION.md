@@ -34,3 +34,13 @@ The repository started as an Expo SDK 58 template using React 19.3, React Native
 - [Expo corrections and documentation index](https://docs.expo.dev/llms.txt)
 - [SQLite](https://docs.expo.dev/versions/v58.0.0/sdk/sqlite/), [Notifications](https://docs.expo.dev/versions/v58.0.0/sdk/notifications/), [Contacts](https://docs.expo.dev/versions/v58.0.0/sdk/contacts/)
 - [Expo Router tabs](https://docs.expo.dev/router/advanced/tabs/), [unit testing](https://docs.expo.dev/develop/unit-testing/), [EAS build configuration](https://docs.expo.dev/build/eas-json/)
+
+## Reference UI and Firebase follow-up
+
+The dashboard and add/edit form were restyled from the supplied mobile reference. The dashboard now uses segmented deadline filters, a lavender background, status cards with real quick actions, and a raised add button. The form has Cancel and Save in the header. See `docs/screenshots/dashboard-reference.png` for a phone-sized browser capture with a test record.
+
+Optional Firebase Authentication and Firestore sync were added in `src/app/account.tsx`, `src/features/auth`, `src/features/sync`, and `src/components/CloudSyncCard.tsx`. SQLite migration 2 adds a durable sync outbox. The guest database and account caches stay separate. Account data syncs only after opt-in; guest promises can be copied explicitly. Firebase rules, index settings, environment examples, and emulator instructions are in [Firebase setup](FIREBASE.md).
+
+The emulator smoke test verified email/password operations, cross-client updates, owner-only access, and deletion. Two isolated browser origins also verified the actual app flow: account sign-in, sync opt-in, creation in one workspace, completion from the other, session restoration, and returning to guest after sign-out. No live project was modified. The Firestore gRPC dependency was pinned to its patched 1.13.6 release; the production dependency audit reports 21 moderate and 1 low flagged entries, with no high or critical entries.
+
+Final checks passed: 42 Jest tests, TypeScript, uncached Expo lint, formatting, Expo dependency compatibility, Expo Doctor (20/20), and Android/iOS/web production bundle exports. Native binaries were not signed or installed for this verification.

@@ -16,6 +16,7 @@ export default function Home() {
   const promises = useAppStore((s) => s.promises);
   const now = useAppStore((s) => s.now);
   const warning = useAppStore((s) => s.warning);
+  const scope = useAppStore((s) => s.scope);
   const [filter, setFilter] = useState<Filter>(() =>
     promises.some((p) => statusOf(p, now) === 'overdue') ? 'overdue' : 'pending',
   );
@@ -69,7 +70,7 @@ export default function Home() {
                   {t.promisesHeading}
                 </Label>
                 <Label muted size={12} style={{ marginTop: 3 }}>
-                  {t.tagline}
+                  {scope ? t.sync.workspace : t.tagline}
                 </Label>
               </View>
               <View

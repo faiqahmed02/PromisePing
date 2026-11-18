@@ -4,7 +4,11 @@
   "main": "expo-router/entry",
   "dependencies": {
     "@expo/ui": "~58.0.27",
+    "@firebase/app": "^0.16.5",
+    "@firebase/auth": "^1.13.9",
+    "@firebase/firestore": "^4.19.1",
     "@hookform/resolvers": "^7.0.3",
+    "@react-native-async-storage/async-storage": "2.2.0",
     "@react-native-community/datetimepicker": "9.2.1",
     "expo": "~58.0.23",
     "expo-clipboard": "~58.0.4",
@@ -78,5 +82,10 @@
       "^lucide-react-native/icons/(.*)$": "<rootDir>/src/tests/IconMock.tsx"
     },
     "watchman": false
+  },
+  "overrides": {
+    "@firebase/firestore": {
+      "@grpc/grpc-js": "1.13.6"
+    }
   }
 }

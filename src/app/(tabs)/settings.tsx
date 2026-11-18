@@ -1,5 +1,8 @@
 import { useState } from 'react';
 import { Platform, View } from 'react-native';
+import { router } from 'expo-router';
+import UserRound from 'lucide-react-native/icons/user-round';
+import { accountConfigured } from '@/features/auth/config';
 import * as Linking from 'expo-linking';
 import Constants from 'expo-constants';
 import BellRing from 'lucide-react-native/icons/bell-ring';
@@ -55,6 +58,17 @@ export default function SettingsScreen() {
   return (
     <Page>
       <ScreenHeader title={t.settingsTitle} subtitle={t.settingsSubtitle} back={false} />
+      <Card style={{ gap: 10 }}>
+        <Label muted size={13}>
+          {t.auth.accountSubtitle}
+        </Label>
+        <Button
+          title={t.auth.account}
+          variant="secondary"
+          onPress={() => router.push('/account')}
+          icon={<UserRound size={17} color={colors.primary} />}
+        />
+      </Card>
       <SectionHeading title={t.preferences} />
       <Card style={{ gap: 22 }}>
         <View style={{ gap: 10 }}>
@@ -180,7 +194,20 @@ export default function SettingsScreen() {
           variant="danger"
           disabled={busy}
           onPress={() =>
-            confirm(t.clearTitle, t.clearBody, () => void run(() => useAppStore.getState().clear()))
+            confirm(
+              t.clearTitle,
+              accountConfigured
+                ? `${t.clearBody} ${t.auth.clearSession} ${t.sync.clearCloudNote}`
+                : t.clearBody,
+              () =>
+                void run(async () => {
+                  if (accountConfigured)
+                    await (await import('@/features/auth/service')).signOutAccount();
+                  await useAppStore.getState().clear();
+                }),
+              true,
+              t.clear,
+            )
           }
           icon={<Trash2 size={17} color={colors.danger} />}
         />

@@ -24,6 +24,7 @@ export default function PromiseForm() {
   const existing = useAppStore((s) => s.promises.find((p) => p.id === id));
   const defaults = useAppStore((s) => s.settings.defaultReminder);
   const { colors } = useTheme();
+  const [workspace] = useState(() => useAppStore.getState().scope);
   const [contact, setContact] = useState<
     Partial<Pick<PromiseRecord, 'contactId' | 'contactEmail' | 'contactPhone'>>
   >({
@@ -93,8 +94,8 @@ export default function PromiseForm() {
   }
   async function submit(input: PromiseInput) {
     try {
-      const savedId = await useAppStore.getState().save(input, id, contact);
-      if (id) {
+      const savedId = await useAppStore.getState().save(input, id, contact, workspace);
+      if (id && router.canGoBack()) {
         router.back();
       } else {
         router.replace({ pathname: '/promises/[id]', params: { id: savedId } });
